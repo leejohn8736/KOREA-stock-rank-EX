@@ -24,6 +24,9 @@ MAX_PAGES = 5            # 시장별 시총 상위 100개 x 5페이지 = 500종�
 SPLIT_BY_MARKET = False  # True: 코스피 20 + 코스닥 20 따로 / False: 합쳐서 20
 LINE = "━━━━━━━━━━━━━━━━━━"
 
+# 종목페이지 링크: 해당 종목의 시세 화면으로 바로 연결
+STOCK_PAGE_URL = "https://stock.naver.com/domestic/stock/{code}/price"
+
 STATE_FILE = "last_rank.json"
 NEWS_MAX_STOCKS = int(os.environ.get("NEWS_MAX_STOCKS", "30"))  # 재료 조회할 최대 종목 수
 GOOGLE_NEWS_DAYS = int(os.environ.get("GOOGLE_NEWS_DAYS", "3"))  # 최근 N일 기사만
@@ -644,7 +647,7 @@ def count_entities(text: str) -> int:
 def format_stock(rank: int, s: dict, d: dict, g: int, m: int, tlen: int) -> str:
     code, name = s["code"], s["name"]
     rate = float(s.get("rate") or 0)
-    page = f"https://finance.naver.com/item/main.naver?code={code}"
+    page = STOCK_PAGE_URL.format(code=code)  # 예: https://stock.naver.com/domestic/stock/035420/price
     lines = [SEP, f"{rank_mark(rank)} <b>{esc(name)}</b> ({code})  {rate_mark(rate)}{rate:+.2f}%"]
     if d["tags"]:
         lines.append("🏷 " + " / ".join(d["tags"]))
